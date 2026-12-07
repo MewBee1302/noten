@@ -56,7 +56,6 @@
     }
     input[type="number"]:focus { border-color: var(--accent); }
     .row { display: flex; gap: 10px; align-items: center; }
-    .spacer { margin-top: 12px; }
     .toggle-btn {
       flex: 1;
       padding: 10px 8px;
@@ -115,12 +114,7 @@
     </div>
 
     <label for="maxPoints">Maximale Punktzahl (Endpunktzahl)</label>
-    <input type="number" id="maxPoints" placeholder="z. B. 40" step="0.5" min="1" value="40" oninput="calculate()" />
-
-    <div class="row spacer">
-      <button id="stepHalf" class="toggle-btn active" onclick="setStep(0.5)">Halbe Punkte (0,5)</button>
-      <button id="stepFull" class="toggle-btn" onclick="setStep(1)">Ganze Punkte (1,0)</button>
-    </div>
+    <input type="number" id="maxPoints" inputmode="decimal" placeholder="z. B. 40" step="0.5" min="0.5" value="40" oninput="calculate()" />
   </div>
 
   <div class="card">
@@ -138,7 +132,7 @@
 
   <div class="card">
     <label for="myPoints">Eigene Punktzahl prüfen (optional)</label>
-    <input type="number" id="myPoints" placeholder="Erreichte Punkte eingeben..." step="0.5" min="0" oninput="checkMyGrade()" />
+    <input type="number" id="myPoints" inputmode="decimal" placeholder="Erreichte Punkte (z. B. 27,5)..." step="0.5" min="0" oninput="checkMyGrade()" />
     <div id="myResult" class="result-box" style="display:none;">
       <div>
         <div style="font-size:13px; color:var(--sub);">Dein Ergebnis</div>
@@ -149,7 +143,7 @@
   </div>
 
   <script>
-    let stepSize = 0.5;
+    const stepSize = 0.5;
     let currentMode = "exam";
 
     const schemas = {
@@ -182,13 +176,6 @@
       document.getElementById("modeExam").classList.toggle("active", mode === "exam");
       document.getElementById("modeTest").classList.toggle("active", mode === "test");
       document.getElementById("modeSubtitle").textContent = schemas[mode].subtitle;
-      calculate();
-    }
-
-    function setStep(val) {
-      stepSize = val;
-      document.getElementById("stepHalf").classList.toggle("active", val === 0.5);
-      document.getElementById("stepFull").classList.toggle("active", val === 1);
       calculate();
     }
 
