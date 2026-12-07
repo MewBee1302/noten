@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Notenrechner" />
+  <title>Notenrechner</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --sub: #6e6e73;
+      --accent: #007aff;
+      --border: #e5e5ea;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --text: #ffffff;
+        --sub: #98989d;
+        --accent: #0a84ff;
+        --border: #2c2c2e;
+      }
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 16px 32px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    h1 { font-size: 28px; margin: 16px 0 4px 0; }
+    p.subtitle { color: var(--sub); font-size: 14px; margin: 0 0 18px 0; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 6px; }
+    input[type="number"] {
+      width: 100%;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="number"]:focus { border-color: var(--accent); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .spacer { margin-top: 12px; }
+    .toggle-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    th, td { padding: 12px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; color: var(--sub); }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .n1 { background: #34c759; }
+    .n2 { background: #30b0c7; }
+    .n3 { background: #007aff; }
+    .n4 { background: #ff9500; }
+    .n5 { background: #ff3b30; }
+    .n6 { background: #8e8e93; }
+    .result-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .result-grade { font-size: 24px; font-weight: 800; color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <h1>Notenrechner</h1>
+  <p class="subtitle" id="modeSubtitle">Klassenarbeit · 15-%-Schritte (85 / 70 / 55 / 40 / 25 %)</p>
+
+  <div class="card">
+    <label>Art der Leistung</label>
+    <div class="row" style="margin-bottom: 14px;">
+      <button id="modeExam" class="toggle-btn active" onclick="setMode('exam')">Klassenarbeit (15%)</button>
+      <button id="modeTest" class="toggle-btn" onclick="setMode('test')">Normaler Test (Linear)</button>
+    </div>
+
+    <label for="maxPoints">Maximale Punktzahl (Endpunktzahl)</label>
+    <input type="number" id="maxPoints" placeholder="z. B. 40" step="0.5" min="1" value="40" oninput="calculate()" />
+
+    <div class="row spacer">
+      <button id="stepHalf" class="toggle-btn active" onclick="setStep(0.5)">Halbe Punkte (0,5)</button>
+      <button id="stepFull" class="toggle-btn" onclick="setStep(1)">Ganze Punkte (1,0)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Note</th>
+          <th>Prozent</th>
+          <th>Punktebereich</th>
+        </tr>
+      </thead>
+      <tbody id="gradeTable"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <label for="myPoints">Eigene Punktzahl prüfen (optional)</label>
+    <input type="number" id="myPoints" placeholder="Erreichte Punkte eingeben..." step="0.5" min="0" oninput="checkMyGrade()" />
+    <div id="myResult" class="result-box" style="display:none;">
+      <div>
+        <div style="font-size:13px; color:var(--sub);">Dein Ergebnis</div>
+        <div id="myPercent" style="font-weight:600; font-size:16px;">0 %</div>
+      </div>
+      <div class="result-grade" id="myGradeText">Note –</div>
+    </div>
+  </div>
+
+  <script>
+    let stepSize = 0.5;
+    let currentMode = "exam";
+
+    const schemas = {
+      exam: {
+        subtitle: "Klassenarbeit · 15-%-Schritte (85 / 70 / 55 / 40 / 25 %)",
+        grades: [
+          { grade: 1, minPct: 85, cls: "n1" },
+          { grade: 2, minPct: 70, cls: "n2" },
+          { grade: 3, minPct: 55, cls: "n3" },
+          { grade: 4, minPct: 40, cls: "n4" },
+          { grade: 5, minPct: 25, cls: "n5" },
+          { grade: 6, minPct: 0,  cls: "n6" }
+        ]
+      },
+      test: {
+        subtitle: "Normaler Test · Linear (95 / 80 / 65 / 50 / 25 %)",
+        grades: [
+          { grade: 1, minPct: 95, cls: "n1" },
+          { grade: 2, minPct: 80, cls: "n2" },
+          { grade: 3, minPct: 65, cls: "n3" },
+          { grade: 4, minPct: 50, cls: "n4" },
+          { grade: 5, minPct: 25, cls: "n5" },
+          { grade: 6, minPct: 0,  cls: "n6" }
+        ]
+      }
+    };
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeExam").classList.toggle("active", mode === "exam");
+      document.getElementById("modeTest").classList.toggle("active", mode === "test");
+      document.getElementById("modeSubtitle").textContent = schemas[mode].subtitle;
+      calculate();
+    }
+
+    function setStep(val) {
+      stepSize = val;
+      document.getElementById("stepHalf").classList.toggle("active", val === 0.5);
+      document.getElementById("stepFull").classList.toggle("active", val === 1);
+      calculate();
+    }
+
+    function roundUpToStep(num, step) {
+      return Math.ceil((num - 1e-9) / step) * step;
+    }
+
+    function fmt(num) {
+      return Number(num.toFixed(1)).toString().replace(".", ",");
+    }
+
+    function calculate() {
+      const max = parseFloat(document.getElementById("maxPoints").value);
+      const tbody = document.getElementById("gradeTable");
+      tbody.innerHTML = "";
+
+      if (!max || max <= 0) return;
+
+      const activeSchema = schemas[currentMode].grades;
+      let upperBound = max;
+
+      activeSchema.forEach((item, index) => {
+        let minPts = item.grade === 6 ? 0 : roundUpToStep((max * item.minPct) / 100, stepSize);
+        if (minPts > upperBound) minPts = upperBound;
+
+        const pctLabel = item.grade === 1 ? `100% – ${item.minPct}%` :
+                         item.grade === 6 ? `< ${activeSchema[index - 1].minPct}% – 0%` :
+                         `< ${activeSchema[index - 1].minPct}% – ${item.minPct}%`;
+
+        const rangeLabel = minPts === upperBound
+          ? `${fmt(minPts)} Pkt.`
+          : `ab ${fmt(minPts)} – ${fmt(upperBound)} Pkt.`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="badge ${item.cls}">${item.grade}</span></td>
+          <td style="font-size:14px; color:var(--sub);">${pctLabel}</td>
+          <td style="font-weight:600;">${rangeLabel}</td>
+        `;
+        tbody.appendChild(tr);
+
+        upperBound = Math.max(0, minPts - stepSize);
+      });
+
+      checkMyGrade();
+    }
+
+    function checkMyGrade() {
+      const max = parseFloat(document.getElementById("maxPoints").value);
+      const pts = parseFloat(document.getElementById("myPoints").value);
+      const box = document.getElementById("myResult");
+
+      if (!max || max <= 0 || isNaN(pts) || pts < 0) {
+        box.style.display = "none";
+        return;
+      }
+
+      const activeSchema = schemas[currentMode].grades;
+      const pct = (pts / max) * 100;
+      let grade = 6;
+      for (const item of activeSchema) {
+        if (pct >= item.minPct - 1e-9) {
+          grade = item.grade;
+          break;
+        }
+      }
+
+      box.style.display = "flex";
+      document.getElementById("myPercent").textContent = `${fmt(pct)} % (${fmt(pts)} / ${fmt(max)} Pkt.)`;
+      document.getElementById("myGradeText").textContent = `Note ${grade}`;
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
