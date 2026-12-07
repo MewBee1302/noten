@@ -110,7 +110,7 @@
     <label>Art der Leistung</label>
     <div class="row" style="margin-bottom: 14px;">
       <button id="modeExam" class="toggle-btn active" onclick="setMode('exam')">Klassenarbeit (15%)</button>
-      <button id="modeTest" class="toggle-btn" onclick="setMode('test')">Normaler Test (Linear)</button>
+      <button id="modeTest" class="toggle-btn" onclick="setMode('test')">Normaler Test</button>
     </div>
 
     <label for="maxPoints">Maximale Punktzahl (Endpunktzahl)</label>
@@ -150,23 +150,23 @@
       exam: {
         subtitle: "Klassenarbeit · 15-%-Schritte (85 / 70 / 55 / 40 / 25 %)",
         grades: [
-          { grade: 1, minPct: 85, cls: "n1" },
-          { grade: 2, minPct: 70, cls: "n2" },
-          { grade: 3, minPct: 55, cls: "n3" },
-          { grade: 4, minPct: 40, cls: "n4" },
-          { grade: 5, minPct: 25, cls: "n5" },
-          { grade: 6, minPct: 0,  cls: "n6" }
+          { grade: 1, minPct: 85, label: "100% – 85%", cls: "n1" },
+          { grade: 2, minPct: 70, label: "< 85% – 70%", cls: "n2" },
+          { grade: 3, minPct: 55, label: "< 70% – 55%", cls: "n3" },
+          { grade: 4, minPct: 40, label: "< 55% – 40%", cls: "n4" },
+          { grade: 5, minPct: 25, label: "< 40% – 25%", cls: "n5" },
+          { grade: 6, minPct: 0,  label: "< 25% – 0%",  cls: "n6" }
         ]
       },
       test: {
-        subtitle: "Normaler Test · Linear (95 / 80 / 65 / 50 / 25 %)",
+        subtitle: "Normaler Test · (96 / 80 / 60 / 45 / 16 %)",
         grades: [
-          { grade: 1, minPct: 95, cls: "n1" },
-          { grade: 2, minPct: 80, cls: "n2" },
-          { grade: 3, minPct: 65, cls: "n3" },
-          { grade: 4, minPct: 50, cls: "n4" },
-          { grade: 5, minPct: 25, cls: "n5" },
-          { grade: 6, minPct: 0,  cls: "n6" }
+          { grade: 1, minPct: 96, label: "100% – 96%", cls: "n1" },
+          { grade: 2, minPct: 80, label: "95% – 80%",  cls: "n2" },
+          { grade: 3, minPct: 60, label: "79% – 60%",  cls: "n3" },
+          { grade: 4, minPct: 45, label: "59% – 45%",  cls: "n4" },
+          { grade: 5, minPct: 16, label: "44% – 16%",  cls: "n5" },
+          { grade: 6, minPct: 0,  label: "15% – 0%",   cls: "n6" }
         ]
       }
     };
@@ -197,13 +197,9 @@
       const activeSchema = schemas[currentMode].grades;
       let upperBound = max;
 
-      activeSchema.forEach((item, index) => {
+      activeSchema.forEach((item) => {
         let minPts = item.grade === 6 ? 0 : roundUpToStep((max * item.minPct) / 100, stepSize);
         if (minPts > upperBound) minPts = upperBound;
-
-        const pctLabel = item.grade === 1 ? `100% – ${item.minPct}%` :
-                         item.grade === 6 ? `< ${activeSchema[index - 1].minPct}% – 0%` :
-                         `< ${activeSchema[index - 1].minPct}% – ${item.minPct}%`;
 
         const rangeLabel = minPts === upperBound
           ? `${fmt(minPts)} Pkt.`
@@ -212,7 +208,7 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><span class="badge ${item.cls}">${item.grade}</span></td>
-          <td style="font-size:14px; color:var(--sub);">${pctLabel}</td>
+          <td style="font-size:14px; color:var(--sub);">${item.label}</td>
           <td style="font-weight:600;">${rangeLabel}</td>
         `;
         tbody.appendChild(tr);
